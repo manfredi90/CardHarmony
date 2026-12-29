@@ -1,0 +1,40 @@
+# A DRAFT release: the firmware built from this commit, as one merged image for 0x0 (M5 Launcher, esptool).
+# Nothing is published: the draft is reviewed and published by hand.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'version, e.g. 0.1.0 (tag v<version>; the same as CH_VERSION in src/version.h)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VER: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version check
+        run: grep -q "#define CH_VERSION \"${VER}\"" src/version.h || { echo "::error::CH_VERSION is not ${VER}"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: PlatformIO build
+        run: |
+          pip install platformio
+          pio run
+          cp .pio/build/cardputer-adv/firmware.factory.bin "CardHarmony-${VER}.bin"
+      - name: Draft release
+        run: |
+          gh release delete "v${VER}" --yes 2>/dev/null || true
+          gh release create "v${VER}" "CardHarmony-${VER}.bin" --draft --target "${GITHUB_SHA}" \
+            --title "CardHarmony ${VER}" \
+            --notes "One merged image: install it with M5 Launcher (from the SD card), or write it at 0x0 with esptool."
+          echo "::notice::draft v${VER}"

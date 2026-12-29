@@ -1,0 +1,35 @@
+{
+  "format": "cardharmony-setup-1",
+  "devices": [
+    {
+      "name": "TV",
+      "ir": "ir/TV.ir",
+      "power": { "type": "toggle", "toggle": "Power" },
+      "pages": [
+        [
+          { "pos": "UL", "label": "Power", "seq": ["Power"] },
+          { "pos": "UR", "label": "Input", "seq": ["Input"] }
+        ]
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "name": "Watch TV",
+      "on": ["TV"],
+      "keys": {
+        "VolumeUp": "TV/VolumeUp",
+        "VolumeDown": "TV/VolumeDown",
+        "VolumeMute": "TV/Mute",
+        "ChannelUp": "TV/ChannelUp",
+        "ChannelDown": "TV/ChannelDown"
+      },
+      "pages": [
+        [
+          { "pos": "UL", "label": "Input", "seq": ["TV/Input"] },
+          { "pos": "LL", "label": "Volume +5", "seq": ["TV/VolumeUp", "TV/VolumeUp", "TV/VolumeUp", "TV/VolumeUp", "TV/VolumeUp"] }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+# The firmware on every push and pull request: the merged image (for 0x0 / M5 Launcher) as an artefact.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: PlatformIO build
+        run: |
+          pip install platformio
+          pio run
+          cp .pio/build/cardputer-adv/firmware.factory.bin CardHarmony.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CardHarmony
+          path: CardHarmony.bin
